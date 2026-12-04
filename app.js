@@ -1153,10 +1153,15 @@ function render() {
   renderUpcoming();
   renderRecords();
   renderMedications();
-  document.querySelectorAll(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === currentView));
+  document.querySelectorAll(".nav-link").forEach((button) => {
+    const active = button.dataset.view === currentView;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
   byId("crumb-current").textContent = currentView === "overview" ? t("overview") : currentView === "records" ? t("healthRecords") : currentView === "medications" ? t("medications") : t("howItWorks");
   byId("page-title").innerHTML = currentView === "overview"
-    ? `${t(new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening")}, Alex <span class="wave">✦</span>`
+    ? `${t(new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening")} <span class="wave">✦</span>`
     : currentView === "records" ? `${t("recordsPageTitle")} <span class="wave">✦</span>` : currentView === "medications" ? `${t("medicationsPageTitle")} <span class="wave">✦</span>` : `${t("howUse")} <span class="wave">✦</span>`;
   byId("page-subtitle").textContent = currentView === "overview"
     ? selectedPet() ? t("overviewSubtitle", { pet: selectedPet().name }) : t("noPetSubtitle")
@@ -1167,7 +1172,7 @@ function render() {
   byId("medications-section").hidden = currentView !== "medications";
   byId("guide-section").hidden = currentView !== "guide";
   byId("page-heading").hidden = currentView === "guide" || firstRun;
-  byId("pet-hero").hidden = currentView === "guide" || firstRun;
+  byId("pet-hero").hidden = currentView !== "overview" || firstRun;
   byId("add-care-button").hidden = currentView !== "overview" || firstRun;
 }
 
